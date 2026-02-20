@@ -1,9 +1,13 @@
-const CACHE_NAME = "ceyiz-planner-v1";
+const CACHE_NAME = "dowry-planner-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js",
+  "./js/constants.js",
+  "./js/model.js",
+  "./js/view.js",
+  "./js/controller.js",
+  "./js/main.js",
   "./manifest.json",
   "./icon.svg"
 ];

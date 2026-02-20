@@ -55,8 +55,17 @@
       <button id="tabSteps" class="tab-btn" type="button">Evlilik Aşamaları</button>
     </nav>
 
+    <section class="search-panel" aria-label="Liste arama">
+      <label class="search-input-wrap">
+        <span class="visually-hidden">Liste içinde ara</span>
+        <input id="listSearchInput" type="search" placeholder="Kategori veya ürün ara..." />
+        <span class="search-icon" aria-hidden="true">⌕</span>
+      </label>
+    </section>
+
     <section class="actions" aria-label="Yeni ürün ekleme">
       <h2>Listeye Hızlı Kalem Ekle</h2>
+      <p class="actions-subtitle">Kalemi, hedef listeyi ve kategoriyi seçerek planına anında ekle.</p>
       <div class="action-grid">
         <label>
           <span>Kalem adı</span>
@@ -67,6 +76,20 @@
           <select id="newItemListType">
             <option value="required">Zorunlu Liste</option>
             <option value="detailed">Detaylı Liste</option>
+          </select>
+        </label>
+        <label>
+          <span>Kategori</span>
+          <select id="newItemCategory">
+            <option value="Mutfak">Mutfak</option>
+            <option value="Beyaz Esya">Beyaz Esya</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Yatak Odasi">Yatak Odasi</option>
+            <option value="Banyo">Banyo</option>
+            <option value="Ev Tekstili">Ev Tekstili</option>
+            <option value="Depolama ve Duzen">Depolama ve Duzen</option>
+            <option value="Dekorasyon">Dekorasyon</option>
+            <option value="Diger">Diger</option>
           </select>
         </label>
       </div>
@@ -88,8 +111,10 @@
           <span class="item-title"></span>
         </label>
         <div class="item-actions">
+          <span class="item-category"></span>
           <span class="item-status"></span>
           <span class="item-chevron" aria-hidden="true">▾</span>
+          <button class="item-delete-btn" type="button" aria-label="Kalemi sil">Sil</button>
         </div>
       </div>
 
@@ -101,6 +126,13 @@
           <span>Ödenen Fiyat (TL)</span>
           <input class="item-price-input" type="number" min="0" step="0.01" placeholder="Örn: 2499" />
         </label>
+        <div class="move-row">
+          <label>
+            <span>Listeye Taşı</span>
+            <select class="item-move-select"></select>
+          </label>
+          <button class="item-move-btn" type="button">Taşı</button>
+        </div>
         <div class="option-input-row">
           <input class="option-input" type="text" placeholder="Örn: Bosch TAT6A113 tost makinesi" />
           <button class="option-add-btn" type="button">Seçenek Ekle</button>
@@ -121,6 +153,6 @@
     </article>
   </template>
 
-  <script src="./app.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
