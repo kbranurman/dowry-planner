@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
   <main class="container">
     <header class="hero">
       <div class="hero-copy">
@@ -24,29 +26,45 @@
         <h1>Çeyiz ve Evlilik Yol Haritası</h1>
         <p class="subtitle">Detaylı çeyiz listeleri ile resmi/organizasyon adımlarını tek ekranda takip edin, seçenek ekleyin ve tamamlananları işaretleyin.</p>
         <div class="hero-metrics">
-          <article>
-            <p>Çeyiz İlerlemesi</p>
-            <strong id="itemsProgressText">0%</strong>
+          <article class="metric-card metric-items">
+            <div class="metric-icon" aria-hidden="true">🛍️</div>
+            <div class="metric-body">
+              <p>Çeyiz İlerlemesi</p>
+              <strong id="itemsProgressText">%0</strong>
+            </div>
           </article>
-          <article>
-            <p>Adım İlerlemesi</p>
-            <strong id="stepsProgressText">0%</strong>
+          <article class="metric-card metric-steps">
+            <div class="metric-icon" aria-hidden="true">📋</div>
+            <div class="metric-body">
+              <p>Adım İlerlemesi</p>
+              <strong id="stepsProgressText">%0</strong>
+            </div>
           </article>
-          <article>
-            <p>Toplam Harcama</p>
-            <strong id="spentTotalText">0 TL</strong>
+          <article class="metric-card metric-budget">
+            <div class="metric-icon" aria-hidden="true">💰</div>
+            <div class="metric-body">
+              <p>Toplam Harcama</p>
+              <strong id="spentTotalText">₺0,00</strong>
+            </div>
           </article>
         </div>
       </div>
       <section class="progress-panel" aria-label="İlerleme">
         <div class="progress-head">
           <span>Toplam İlerleme</span>
-          <strong id="progressText">0%</strong>
+          <strong id="progressText">%0</strong>
         </div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div id="progressBar" class="progress-fill"></div>
         </div>
         <p id="progressMeta">0 / 0 görev tamamlandı</p>
+        <div class="budget-goal-wrap">
+          <label class="budget-goal-label">
+            <span>Bütçe Hedefi (₺)</span>
+            <input id="budgetGoalInput" type="number" min="0" step="100" placeholder="Örn: 50000" />
+          </label>
+          <p id="budgetGoalStatus" class="budget-goal-status hidden"></p>
+        </div>
       </section>
     </header>
 
@@ -64,7 +82,12 @@
     </section>
 
     <section class="actions" aria-label="Yeni ürün ekleme">
-      <h2>Listeye Hızlı Kalem Ekle</h2>
+      <div class="actions-header">
+        <h2>Listeye Hızlı Kalem Ekle</h2>
+        <button id="exportBtn" class="export-btn" type="button" title="Veriyi JSON olarak indir">
+          <span aria-hidden="true">⬇</span> Dışa Aktar
+        </button>
+      </div>
       <p class="actions-subtitle">Kalemi, hedef listeyi ve kategoriyi seçerek planına anında ekle.</p>
       <div class="action-grid">
         <label>
@@ -93,7 +116,7 @@
           </select>
         </label>
       </div>
-      <button id="addItemButton" class="primary-btn" type="button">Kalemi Listeye Ekle</button>
+      <button id="addItemButton" class="primary-btn" type="button">+ Kalemi Listeye Ekle</button>
     </section>
 
     <section class="content-grid">
@@ -114,16 +137,20 @@
           <span class="item-category"></span>
           <span class="item-status"></span>
           <span class="item-chevron" aria-hidden="true">▾</span>
-          <button class="item-delete-btn" type="button" aria-label="Kalemi sil">Sil</button>
+          <button class="item-delete-btn" type="button" aria-label="Kalemi sil">🗑</button>
         </div>
       </div>
 
       <div class="options-block">
+        <label class="edit-name-field">
+          <span>Kalem Adı</span>
+          <input class="item-name-input" type="text" placeholder="Kalem adı" />
+        </label>
         <p class="options-title">Düşünülen Seçenekler</p>
         <ul class="options-list"></ul>
         <p class="selected-option-line">Seçilen Ürün: <strong class="selected-option-text">Henüz seçilmedi</strong></p>
         <label class="price-field">
-          <span>Ödenen Fiyat (TL)</span>
+          <span>Ödenen Fiyat (₺)</span>
           <input class="item-price-input" type="number" min="0" step="0.01" placeholder="Örn: 2499" />
         </label>
         <div class="move-row">
@@ -131,7 +158,7 @@
             <span>Listeye Taşı</span>
             <select class="item-move-select"></select>
           </label>
-          <button class="item-move-btn" type="button">Taşı</button>
+          <button class="item-move-btn" type="button">Taşı →</button>
         </div>
         <div class="option-input-row">
           <input class="option-input" type="text" placeholder="Örn: Bosch TAT6A113 tost makinesi" />
