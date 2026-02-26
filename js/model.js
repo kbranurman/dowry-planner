@@ -261,6 +261,13 @@ export class PlannerModel {
     this.saveState();
   }
 
+  renameItem(itemId, newName) {
+    const context = this.findItemContext(itemId);
+    if (!context) return;
+    context.item.name = newName;
+    this.saveState();
+  }
+
   deleteItem(itemId) {
     this.state.lists.forEach((list) => {
       list.items = list.items.filter((item) => item.id !== itemId);

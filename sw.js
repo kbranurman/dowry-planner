@@ -1,4 +1,4 @@
-const CACHE_NAME = "dowry-planner-v2";
+const CACHE_NAME = "dowry-planner-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

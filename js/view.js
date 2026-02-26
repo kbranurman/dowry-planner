@@ -24,6 +24,24 @@ function categoryVisual(category) {
   return map[category] || "📦";
 }
 
+export function showToast(message, type = "info") {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  const remove = () => {
+    toast.classList.add("toast-out");
+    toast.addEventListener("animationend", () => toast.remove(), { once: true });
+  };
+
+  const timer = setTimeout(remove, 2800);
+  toast.addEventListener("click", () => { clearTimeout(timer); remove(); });
+}
+
 export class PlannerView {
   constructor() {
     this.listsRoot = document.getElementById("listsRoot");
@@ -47,6 +65,10 @@ export class PlannerView {
 
     this.tabLists = document.getElementById("tabLists");
     this.tabSteps = document.getElementById("tabSteps");
+
+    this.budgetGoalInput = document.getElementById("budgetGoalInput");
+    this.budgetGoalStatus = document.getElementById("budgetGoalStatus");
+    this.exportBtn = document.getElementById("exportBtn");
   }
 
   bindGlobalEvents(actions) {
@@ -81,6 +103,19 @@ export class PlannerView {
     this.listSearchInput.addEventListener("input", () => {
       actions.onSearchChange(this.listSearchInput.value);
     });
+
+    if (this.budgetGoalInput) {
+      const savedGoal = localStorage.getItem("dowryBudgetGoal");
+      if (savedGoal) this.budgetGoalInput.value = savedGoal;
+      this.budgetGoalInput.addEventListener("input", () => {
+        localStorage.setItem("dowryBudgetGoal", this.budgetGoalInput.value);
+        actions.onBudgetGoalChange(this.budgetGoalInput.value);
+      });
+    }
+
+    if (this.exportBtn) {
+      this.exportBtn.addEventListener("click", () => actions.onExport());
+    }
   }
 
   render(state, stats, actions, uiState = { searchQuery: "" }) {
@@ -99,6 +134,22 @@ export class PlannerView {
     this.itemsProgressText.textContent = `%${stats.itemPercent}`;
     this.stepsProgressText.textContent = `%${stats.stepPercent}`;
     this.spentTotalText.textContent = currency(stats.totalSpent);
+
+    // Budget goal status
+    if (this.budgetGoalInput && this.budgetGoalStatus) {
+      const goalRaw = parseFloat(this.budgetGoalInput.value);
+      if (goalRaw > 0) {
+        const remaining = goalRaw - stats.totalSpent;
+        const isOver = remaining < 0;
+        this.budgetGoalStatus.classList.remove("hidden", "under", "over");
+        this.budgetGoalStatus.classList.add(isOver ? "over" : "under");
+        this.budgetGoalStatus.textContent = isOver
+          ? `Bütçe ${currency(Math.abs(remaining))} aşıldı`
+          : `Bütçeden ${currency(remaining)} kaldı`;
+      } else {
+        this.budgetGoalStatus.classList.add("hidden");
+      }
+    }
   }
 
   renderLists(state, actions, searchQuery = "") {
@@ -113,8 +164,18 @@ export class PlannerView {
     const section = document.createElement("section");
     section.className = "list-group";
 
+    const headerRow = document.createElement("div");
+    headerRow.className = "list-header-row";
+
     const title = document.createElement("h2");
     title.textContent = list.title;
+
+    const doneItems = list.items.filter((i) => i.purchased).length;
+    const countBadge = document.createElement("span");
+    countBadge.className = "list-count-badge";
+    countBadge.textContent = `${doneItems} / ${list.items.length} tamamlandı`;
+
+    headerRow.append(title, countBadge);
 
     const caption = document.createElement("p");
     caption.className = "list-caption";
@@ -186,7 +247,7 @@ export class PlannerView {
 
       const categoryPercentLabel = document.createElement("span");
       categoryPercentLabel.className = "category-percent";
-      categoryPercentLabel.textContent = `mutlak %${categoryPercent}`;
+      categoryPercentLabel.textContent = `%${categoryPercent}`;
 
       categoryMeta.append(categoryMiniGraph, categoryPercentLabel);
 
@@ -223,7 +284,7 @@ export class PlannerView {
       body.appendChild(empty);
     }
 
-    section.append(title, caption, body);
+    section.append(headerRow, caption, body);
     return section;
   }
 
@@ -245,10 +306,12 @@ export class PlannerView {
     const optionInput = fragment.querySelector(".option-input");
     const optionAddButton = fragment.querySelector(".option-add-btn");
     const deleteButton = fragment.querySelector(".item-delete-btn");
+    const nameInput = fragment.querySelector(".item-name-input");
 
     title.textContent = item.name;
     categoryBadge.textContent = item.category || "Diger";
     check.checked = item.purchased;
+    if (nameInput) nameInput.value = item.name;
 
     if (item.purchased) {
       status.textContent = "Alındı";
@@ -274,7 +337,13 @@ export class PlannerView {
     itemCard.classList.toggle("is-expanded", item.expanded);
     itemMain.setAttribute("aria-expanded", item.expanded ? "true" : "false");
 
-    check.addEventListener("change", () => actions.onTogglePurchased(item.id, check.checked));
+    check.addEventListener("change", () => {
+      if (check.checked) {
+        itemCard.classList.add("just-purchased");
+        itemCard.addEventListener("animationend", () => itemCard.classList.remove("just-purchased"), { once: true });
+      }
+      actions.onTogglePurchased(item.id, check.checked);
+    });
 
     itemMain.addEventListener("click", (event) => {
       if (event.target.closest(".check-row") || event.target.closest(".item-delete-btn")) return;
@@ -323,6 +392,15 @@ export class PlannerView {
       if (!moveSelect.value) return;
       actions.onMoveItem(item.id, moveSelect.value);
     });
+
+    if (nameInput) {
+      nameInput.addEventListener("change", () => {
+        const newName = nameInput.value.trim();
+        if (newName && newName !== item.name) {
+          actions.onRenameItem(item.id, newName);
+        }
+      });
+    }
 
     return fragment;
   }
